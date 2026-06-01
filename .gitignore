@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual env
+venv/
+.env
+
+# Outputs / datasets
+outputs/
+outputs.zip
+
+# ML models (VERY IMPORTANT)
+*.pt
+*.pth
+*.rar
+
+# logs
+*.log

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeasureMind</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0A0C10;min-height:100vh;}
+  .app{font-family:'IBM Plex Mono',monospace;font-size:13px;background:#0A0C10;color:#E8EDF5;min-height:600px;border-radius:16px;overflow:hidden;}
+  .header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;border-bottom:1px solid #1E2530;background:rgba(10,12,16,0.95);}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:-0.03em;}
+  .logo-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#00E5A0,#00B4D8);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .badge{font-size:9px;background:#0d1a2a;color:#00B4D8;padding:2px 7px;border-radius:3px;letter-spacing:0.08em;}
+  .main{display:grid;grid-template-columns:1fr 380px;gap:14px;padding:16px;}
+  .upload-zone{border:2px dashed #1E2530;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;transition:border-color 0.2s;}
+  .upload-zone.drag{border-color:#00E5A0;background:#0d1a14;}
+  .upload-zone.has-img{cursor:default;}
+  .upload-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;gap:14px;}
+  .upload-icon{width:60px;height:60px;border-radius:14px;background:#161B22;border:1px solid #1E2530;display:flex;align-items:center;justify-content:center;font-size:26px;}
+  .upload-label{text-align:center;}
+  .upload-label div:first-child{font-weight:600;font-size:14px;margin-bottom:3px;}
+  .upload-label div:last-child{color:#5A6478;font-size:11px;}
+  .preview-img{width:100%;height:280px;object-fit:contain;background:#06080c;}
+  .reset-btn{position:absolute;top:10px;right:10px;background:rgba(10,12,16,0.85);border:1px solid #1E2530;border-radius:7px;padding:5px 9px;cursor:pointer;color:#E8EDF5;font-size:11px;font-family:inherit;display:flex;align-items:center;gap:4px;}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .ctrl-card{background:#111318;border:1px solid #1E2530;border-radius:12px;padding:13px 14px;}
+  .ctrl-label{font-size:10px;color:#5A6478;letter-spacing:0.06em;margin-bottom:8px;}
+  .unit-btns{display:flex;gap:5px;}
+  .unit-btn{flex:1;padding:5px 0;border-radius:5px;border:1px solid #1E2530;background:transparent;cursor:pointer;font-size:11px;font-family:inherit;color:#5A6478;transition:all 0.15s;}
+  .unit-btn.active{border-color:#00E5A0;background:#0a1f14;color:#00E5A0;}
+  .ref-select{width:100%;background:#0d1117;border:1px solid #1E2530;border-radius:5px;padding:7px 9px;color:#E8EDF5;font-size:12px;font-family:inherit;}
+  .detect-btn{width:100%;margin-top:10px;padding:14px;border:none;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.2s;}
+  .detect-btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .right-panel{display:flex;flex-direction:column;gap:11px;}
+  .panel-card{background:#111318;border:1px solid #1E2530;border-radius:14px;padding:18px;}
+  .panel-title{font-size:10px;color:#5A6478;letter-spacing:0.06em;margin-bottom:14px;}
+  .pipe-step{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+  .pipe-step:last-child{margin-bottom:0;}
+  .step-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1.5px solid #1E2530;font-size:10px;font-weight:700;color:#5A6478;flex-shrink:0;transition:all 0.3s;}
+  .step-icon.done{background:#00E5A0;border-color:#00E5A0;color:#000;}
+  .step-icon.active{border-color:#00E5A0;background:#0a1f14;color:#00E5A0;box-shadow:0 0 10px rgba(0,229,160,0.3);}
+  .step-name{font-weight:600;font-size:12px;margin-bottom:2px;transition:color 0.2s;}
+  .step-desc{font-size:10px;color:#5A6478;}
+  .result-section{animation:fadeUp 0.4s ease;}
+  .tabs{display:flex;gap:0;background:#0d1117;border-radius:7px;padding:3px;margin-bottom:14px;}
+  .tab{flex:1;padding:6px;border:none;border-radius:5px;background:transparent;color:#5A6478;cursor:pointer;font-family:inherit;font-size:11px;transition:all 0.15s;}
+  .tab.active{background:#111318;color:#E8EDF5;font-weight:600;}
+  .obj-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .obj-name{font-size:10px;color:#5A6478;letter-spacing:0.06em;}
+  .obj-val{font-size:17px;font-weight:700;color:#00E5A0;text-transform:capitalize;}
+  .conf-bar-bg{height:4px;border-radius:2px;background:#1E2530;margin-bottom:10px;}
+  .conf-bar{height:4px;border-radius:2px;transition:width 1s ease;}
+  .dim-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;}
+  .dim-box{background:#0d1117;border:1px solid #1E2530;border-radius:10px;padding:10px 12px;text-align:center;}
+  .dim-axis{font-size:9px;color:#5A6478;letter-spacing:0.1em;margin-bottom:4px;}
+  .dim-value{font-size:19px;font-weight:700;letter-spacing:-0.04em;line-height:1;}
+  .dim-unit-sm{font-size:10px;color:#5A6478;margin-top:2px;}
+  .cbm-row{background:linear-gradient(135deg,rgba(0,229,160,0.07),rgba(0,180,216,0.07));border:1px solid rgba(0,229,160,0.2);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .cbm-label{font-size:10px;color:#5A6478;letter-spacing:0.08em;}
+  .cbm-title{font-size:12px;font-weight:700;color:#E8EDF5;margin-top:2px;}
+  .cbm-value{font-size:24px;font-weight:800;color:#00E5A0;letter-spacing:-0.05em;}
+  .cbm-unit{font-size:11px;color:#5A6478;}
+  .warn-box{margin-top:10px;padding:9px 11px;border-radius:7px;background:#1a1500;border:1px solid rgba(120,53,15,0.3);display:flex;gap:7px;font-size:11px;color:#F59E0B;}
+  .json-pre{background:#0d1117;border-radius:7px;padding:12px;font-size:10px;overflow-x:auto;line-height:1.7;color:#7EC8E3;border:1px solid #1E2530;max-height:250px;overflow-y:auto;}
+  .copy-btn{display:block;margin-bottom:7px;margin-left:auto;background:#161B22;border:1px solid #1E2530;border-radius:5px;padding:3px 8px;cursor:pointer;color:#E8EDF5;font-size:10px;font-family:inherit;}
+  .model-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1E2530;}
+  .model-row:last-child{border-bottom:none;}
+  .model-name{font-weight:600;font-size:12px;}
+  .model-role{font-size:10px;color:#5A6478;}
+  .status-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 9px;border-radius:4px;margin-bottom:12px;font-weight:700;letter-spacing:0.06em;}
+  .status-complete{background:#0a1f14;color:#00E5A0;border:1px solid rgba(0,229,160,0.3);}
+  .status-partial{background:#1a1300;color:#F59E0B;border:1px solid rgba(245,158,11,0.3);}
+  .status-failed{background:#1a0a0a;color:#EF4444;border:1px solid rgba(239,68,68,0.3);}
+  .view-type{font-size:18px;font-weight:700;color:#00B4D8;}
+  .missing-list{font-size:11px;color:#F59E0B;margin-top:5px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📐</div>
+      <span><span style="color:#00E5A0">Measure</span>Mind</span>
+      <span class="badge">v1.0</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="upload-zone" id="dropzone" onclick="triggerUpload()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave()" ondrop="handleDrop(event)">
+        <div class="upload-placeholder" id="placeholder">
+          <div class="upload-icon">📷</div>
+          <div class="upload-label">
+            <div>Drop image here or click to browse</div>
+            <div>JPG · PNG · WEBP · Max 20MB</div>
+          </div>
+        </div>
+        <div id="preview-wrap" style="display:none;position:relative;">
+          <img id="preview-img" class="preview-img" alt="preview" />
+          <button class="reset-btn" onclick="resetApp(event)">✕ Reset</button>
+        </div>
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" style="display:none" onchange="handleFileSelect(event)">
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-card">
+          <div class="ctrl-label">OUTPUT UNIT</div>
+          <div class="unit-btns">
+            <button class="unit-btn active" onclick="setUnit('mm',this)">mm</button>
+            <button class="unit-btn" onclick="setUnit('cm',this)">cm</button>
+            <button class="unit-btn" onclick="setUnit('in',this)">in</button>
+            <button class="unit-btn" onclick="setUnit('ft',this)">ft</button>
+          </div>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-label">REFERENCE OBJECT</div>
+          <select class="ref-select" id="ref-select">
+            <option value="">None</option>
+            <option value="credit_card">Credit Card (85.6×54mm)</option>
+            <option value="a4">A4 Paper (210×297mm)</option>
+            <option value="iphone_14">iPhone 14 (71.5×148mm)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="detect-btn" id="detect-btn" onclick="runDetection()" disabled
+        style="background:#1a1f2a;color:#5A6478;">
+        🔍 Detect Dimensions
+      </button>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel-card" id="pipeline-card">
+        <div class="panel-title">AI PIPELINE</div>
+        <div id="pipeline-steps"></div>
+      </div>
+
+      <div id="result-panel" style="display:none;" class="panel-card result-section">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('measurements',this)">Measurements</button>
+          <button class="tab" onclick="switchTab('json',this)">JSON Output</button>
+        </div>
+        <div id="tab-measurements"></div>
+        <div id="tab-json" style="display:none;"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">MODEL STACK</div>
+        <div class="model-row"><div><div class="model-name">Custom YOLOv8</div><div class="model-role">Object Detection</div></div></div>
+        <div class="model-row"><div><div class="model-name">SAM ViT-B</div><div class="model-role">Segmentation</div></div></div>
+        <div class="model-row"><div><div class="model-name">MiDaS DPT-Hybrid</div><div class="model-role">Depth Estimation</div></div></div>
+        <div class="model-row"><div><div class="model-name">View Analysis</div><div class="model-role">View Classification</div></div></div>
+        <div class="model-row"><div><div class="model-name">Confidence Engine</div><div class="model-role">Confidence Scoring</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE_URL = "http://localhost:8000";
+const STEPS = [
+  {id:'det', label:'Object Detection', desc:'YOLOv8 · bounding box'},
+  {id:'seg', label:'Segmentation', desc:'SAM · mask extraction'},
+  {id:'dep', label:'Depth Estimation', desc:'MiDaS · relative depth'},
+  {id:'view', label:'View Analysis', desc:'View classification'},
+  {id:'scale', label:'Reference Scaling', desc:'Real-world scale'},
+  {id:'calc', label:'Dimension Calc', desc:'Measurements'},
+  {id:'conf', label:'Confidence', desc:'Final scoring'},
+];
+
+let currentUnit = 'mm';
+let currentResult = null;
+let hasFile = false;
+let uploadedFile = null;
+
+function renderPipeline(activeStep=-1){
+  const c = document.getElementById('pipeline-steps');
+  c.innerHTML = STEPS.map((s,i)=>{
+    const done   = activeStep > i;
+    const active = activeStep === i;
+    const icClass= done?'step-icon done':active?'step-icon active':'step-icon';
+    const icInner= done?'✓':active?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/><path d="M12 2a10 10 0 0110 10" stroke-linecap="round" style="animation:spin 0.8s linear infinite"/></svg>':(i+1);
+    const nameColor= done||active?'#E8EDF5':'#5A6478';
+    return `<div class="pipe-step">
+      <div class="${icClass}">${icInner}</div>
+      <div>
+        <div class="step-name" style="color:${nameColor}">${s.label}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+renderPipeline();
+
+function setUnit(u, btn){
+  currentUnit=u;
+  document.querySelectorAll('.unit-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(currentResult) {
+    renderResult(currentResult);
+  }
+}
+
+function convertMM(val, unit) {
+  if (val === null || val === undefined) return null;
+  if (unit === 'mm') return val;
+  if (unit === 'cm') return val / 10;
+  if (unit === 'in') return val / 25.4;
+  if (unit === 'ft') return val / 304.8;
+  return val;
+}
+
+function triggerUpload(){ if(!hasFile) document.getElementById('file-input').click(); }
+function handleDragOver(e){ e.preventDefault(); document.getElementById('dropzone').classList.add('drag'); }
+function handleDragLeave(){ document.getElementById('dropzone').classList.remove('drag'); }
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag');
+  const file = e.dataTransfer?.files[0];
+  if(file) loadFile(file);
+}
+
+function handleFileSelect(e){ const file = e.target.files[0]; if(file) loadFile(file); }
+
+function loadFile(file){
+  uploadedFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('placeholder').style.display='none';
+    const pw = document.getElementById('preview-wrap');
+    pw.style.display='block';
+    document.getElementById('preview-img').src = ev.target.result;
+    document.getElementById('dropzone').classList.add('has-img');
+    document.getElementById('dropzone').onclick = null;
+    hasFile=true;
+    const btn = document.getElementById('detect-btn');
+    btn.disabled=false;
+    btn.style.background='linear-gradient(135deg,#00E5A0,#00B4D8)';
+    btn.style.color='#000';
+    btn.innerHTML='🔍 Detect Dimensions';
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetApp(e){
+  e&&e.stopPropagation();
+  hasFile=false; currentResult=null; uploadedFile=null;
+  document.getElementById('placeholder').style.display='flex';
+  document.getElementById('preview-wrap').style.display='none';
+  document.getElementById('dropzone').classList.remove('has-img');
+  document.getElementById('dropzone').onclick = ()=>triggerUpload();
+  document.getElementById('result-panel').style.display='none';
+  const btn = document.getElementById('detect-btn');
+  btn.disabled=true; btn.style.background='#1a1f2a'; btn.style.color='#5A6478';
+  btn.innerHTML='🔍 Detect Dimensions';
+  document.getElementById('file-input').value='';
+  renderPipeline(-1);
+}
+
+async function runDetection(){
+  if(!hasFile) return;
+  const btn = document.getElementById('detect-btn');
+  btn.disabled=true;
+  btn.style.background='#1a1f2a'; btn.style.color='#5A6478';
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 0.8s linear infinite"><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/><path d="M12 2a10 10 0 0110 10" stroke-linecap="round"/></svg> Analyzing...';
+  document.getElementById('result-panel').style.display='none';
+
+  const formData = new FormData();
+  formData.append("file", uploadedFile);
+  formData.append("save_debug", "true");
+
+  const ref = document.getElementById('ref-select').value;
+  if(ref) {
+    formData.append("reference_name", ref);
+  }
+
+  // Simulate pipeline steps animation
+  for(let i=0;i<STEPS.length;i++){
+    renderPipeline(i);
+    await new Promise(r=>setTimeout(r,150));
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/measure`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    currentResult = result;
+
+    renderPipeline(STEPS.length);
+    renderResult(result);
+
+    btn.disabled=false;
+    btn.style.background='linear-gradient(135deg,#00E5A0,#00B4D8)';
+    btn.style.color='#000';
+    btn.innerHTML='↺ Re-analyze';
+
+  } catch (error) {
+    console.error('Error:', error);
+    renderPipeline(-1);
+    alert('Error connecting to backend. Please make sure the backend server is running.');
+    btn.disabled=false;
+    btn.style.background='linear-gradient(135deg,#00E5A0,#00B4D8)';
+    btn.style.color='#000';
+    btn.innerHTML='🔍 Detect Dimensions';
+  }
+}
+
+function renderResult(r){
+  // Status badge
+  let statusBadgeClass = 'status-badge ';
+  if (r.status === 'complete') statusBadgeClass += 'status-complete';
+  else if (r.status === 'partial_measurement') statusBadgeClass += 'status-partial';
+  else statusBadgeClass += 'status-failed';
+
+  // Dimensions
+  const l = r.dimensions?.length_mm ? convertMM(r.dimensions.length_mm, currentUnit).toFixed(2) : '—';
+  const w = r.dimensions?.width_mm ? convertMM(r.dimensions.width_mm, currentUnit).toFixed(2) : '—';
+  const h = r.dimensions?.height_mm ? convertMM(r.dimensions.height_mm, currentUnit).toFixed(2) : '—';
+
+  // CBM
+  let cbm = r.cbm !== null ? r.cbm.toFixed(6) : '—';
+
+  // Confidence
+  const overallConf = r.overall_confidence || 0;
+  const confColor = overallConf>0.85?'#00E5A0':overallConf>0.65?'#F59E0B':'#EF4444';
+
+  // View type
+  const viewType = r.view_type || 'unknown';
+
+  document.getElementById('tab-measurements').innerHTML = `
+    <div class="obj-header">
+      <div><div class="obj-name">DETECTED OBJECT</div><div class="obj-val">${r.object_class || 'object'}</div></div>
+      <div style="text-align:right"><div class="obj-name">VIEW TYPE</div><div class="view-type">${viewType.toUpperCase()}</div></div>
+    </div>
+
+    <div class="${statusBadgeClass}">STATUS: ${r.status.replace('_', ' ').toUpperCase()}</div>
+
+    <!-- L W H grid -->
+    <div class="dim-grid">
+      <div class="dim-box">
+        <div class="dim-axis"><span style="color:#00E5A0">L</span> LENGTH</div>
+        <div class="dim-value" style="color:#00E5A0">${l}</div>
+        <div class="dim-unit-sm">${currentUnit}</div>
+        ${r.dimension_confidence?.length !== undefined ? `
+          <div class="conf-bar-bg">
+            <div class="conf-bar" style="width:${r.dimension_confidence.length*100}%;background:#00E5A0"></div>
+          </div>
+        ` : ''}
+      </div>
+      <div class="dim-box">
+        <div class="dim-axis"><span style="color:#00B4D8">W</span> WIDTH</div>
+        <div class="dim-value" style="color:#00B4D8">${w}</div>
+        <div class="dim-unit-sm">${currentUnit}</div>
+        ${r.dimension_confidence?.width !== undefined ? `
+          <div class="conf-bar-bg">
+            <div class="conf-bar" style="width:${r.dimension_confidence.width*100}%;background:#00B4D8"></div>
+          </div>
+        ` : ''}
+      </div>
+      <div class="dim-box">
+        <div class="dim-axis"><span style="color:#F59E0B">H</span> HEIGHT</div>
+        <div class="dim-value" style="color:#F59E0B">${h}</div>
+        <div class="dim-unit-sm">${currentUnit}</div>
+        ${r.dimension_confidence?.height !== undefined ? `
+          <div class="conf-bar-bg">
+            <div class="conf-bar" style="width:${r.dimension_confidence.height*100}%;background:#F59E0B"></div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    <!-- Overall confidence -->
+    <div style="margin-bottom:10px;">
+      <div class="obj-name">OVERALL CONFIDENCE: ${(overallConf*100).toFixed(1)}% (${r.confidence_grade})</div>
+      <div class="conf-bar-bg">
+        <div class="conf-bar" style="width:${overallConf*100}%;background:${confColor}"></div>
+      </div>
+    </div>
+
+    <!-- CBM row -->
+    <div class="cbm-row">
+      <div>
+        <div class="cbm-label">CUBIC METRE</div>
+        <div class="cbm-title">CBM = L × W × H</div>
+      </div>
+      <div style="text-align:right">
+        <div class="cbm-value">${cbm}</div>
+        <div class="cbm-unit">m³</div>
+      </div>
+    </div>
+
+    ${r.missing_dimensions?.length ? `
+      <div class="warn-box">⚠ Missing dimensions: ${r.missing_dimensions.join(', ')}</div>
+    ` : ''}
+  `;
+
+  document.getElementById('tab-json').innerHTML = `
+    <button class="copy-btn" onclick="copyJSON()">⎘ Copy JSON</button>
+    <pre class="json-pre">${JSON.stringify(r,null,2)}</pre>
+  `;
+  document.getElementById('result-panel').style.display='block';
+}
+
+function switchTab(name, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-measurements').style.display = name==='measurements'?'block':'none';
+  document.getElementById('tab-json').style.display = name==='json'?'block':'none';
+}
+
+function copyJSON(){
+  if(currentResult) navigator.clipboard?.writeText(JSON.stringify(currentResult,null,2));
+}
+</script>
+</body>
+</html>
