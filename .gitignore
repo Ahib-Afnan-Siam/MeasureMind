@@ -17,3 +17,6 @@ outputs.zip
 
 # logs
 *.log
+
+models/
+env
