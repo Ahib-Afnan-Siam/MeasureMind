@@ -21,20 +21,26 @@
   .upload-zone{border:2px dashed #1E2530;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;transition:border-color 0.2s;}
   .upload-zone.drag{border-color:#00E5A0;background:#0d1a14;}
   .upload-zone.has-img{cursor:default;}
-  .upload-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:190px;gap:10px;}
+  .upload-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:230px;gap:10px;}
   .upload-icon{width:50px;height:50px;border-radius:14px;background:#161B22;border:1px solid #1E2530;display:flex;align-items:center;justify-content:center;font-size:22px;}
   .upload-label{text-align:center;}
   .upload-label div:first-child{font-weight:600;font-size:12px;margin-bottom:3px;}
   .upload-label div:last-child{color:#5A6478;font-size:10px;}
-  .preview-img{width:100%;height:190px;object-fit:contain;background:#06080c;}
-  .reset-btn{position:absolute;top:8px;right:8px;background:rgba(10,12,16,0.85);border:1px solid #1E2530;border-radius:7px;padding:4px 8px;cursor:pointer;color:#E8EDF5;font-size:10px;font-family:inherit;}
+  .preview-img{width:100%;height:230px;object-fit:contain;background:#06080c;display:block;}
+  .marker-layer{position:absolute;top:0;left:0;width:100%;height:230px;cursor:crosshair;z-index:2;}
+  .marker-rect{position:absolute;border:2px solid #00E5A0;background:rgba(0,229,160,0.18);pointer-events:none;}
+  .reset-btn{position:absolute;top:8px;right:8px;background:rgba(10,12,16,0.85);border:1px solid #1E2530;border-radius:7px;padding:4px 8px;cursor:pointer;color:#E8EDF5;font-size:10px;font-family:inherit;z-index:5;}
+  .mark-status{font-size:10px;letter-spacing:0.04em;padding:5px 8px;border-radius:6px;background:#0d1117;border:1px solid #1E2530;color:#5A6478;}
+  .mark-status.ok{color:#00E5A0;border-color:rgba(0,229,160,0.3);background:#0a1f14;}
+  .mark-status.todo{color:#F59E0B;border-color:rgba(245,158,11,0.3);background:#1a1300;}
+  .mark-status.busy{color:#00B4D8;border-color:rgba(0,180,216,0.3);background:#0d1a2a;}
   .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
   .ctrl-card{background:#111318;border:1px solid #1E2530;border-radius:12px;padding:13px 14px;}
   .ctrl-label{font-size:10px;color:#5A6478;letter-spacing:0.06em;margin-bottom:8px;}
   .unit-btns{display:flex;gap:5px;}
   .unit-btn{flex:1;padding:5px 0;border-radius:5px;border:1px solid #1E2530;background:transparent;cursor:pointer;font-size:11px;font-family:inherit;color:#5A6478;transition:all 0.15s;}
   .unit-btn.active{border-color:#00E5A0;background:#0a1f14;color:#00E5A0;}
-  .scale-input{width:100%;background:#0d1117;border:1px solid #1E2530;border-radius:5px;padding:7px 9px;color:#E8EDF5;font-size:12px;font-family:inherit;}
+  .ref-select{width:100%;background:#0d1117;border:1px solid #1E2530;border-radius:5px;padding:7px 9px;color:#E8EDF5;font-size:12px;font-family:inherit;}
   .scale-hint{font-size:9px;color:#5A6478;margin-top:6px;line-height:1.4;}
   .detect-btn{width:100%;margin-top:10px;padding:14px;border:none;border-radius:12px;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.2s;}
   .detect-btn:disabled{opacity:0.4;cursor:not-allowed;}
@@ -90,7 +96,7 @@
     <div class="logo">
       <div class="logo-icon">📐</div>
       <span><span style="color:#00E5A0">Measure</span>Mind</span>
-      <span class="badge">CBM · 2-VIEW</span>
+      <span class="badge">CBM · AUTO-CARD</span>
     </div>
   </div>
 
@@ -103,14 +109,16 @@
           <div class="upload-zone" id="zone-top" onclick="triggerUpload('top')" ondragover="handleDragOver(event,'top')" ondragleave="handleDragLeave('top')" ondrop="handleDrop(event,'top')">
             <div class="upload-placeholder" id="placeholder-top">
               <div class="upload-icon">⬓</div>
-              <div class="upload-label"><div>Drop top photo</div><div>JPG · PNG · WEBP</div></div>
+              <div class="upload-label"><div>Drop top photo</div><div>box + credit card visible</div></div>
             </div>
             <div id="preview-wrap-top" style="display:none;position:relative;">
               <img id="preview-img-top" class="preview-img" alt="top preview" />
+              <div class="marker-layer" id="marker-top"></div>
               <button class="reset-btn" onclick="resetSlot(event,'top')">✕</button>
             </div>
             <input type="file" id="file-input-top" accept=".jpg,.jpeg,.png,.webp" style="display:none" onchange="handleFileSelect(event,'top')">
           </div>
+          <div class="mark-status" id="mark-status-top">Upload a photo first</div>
         </div>
 
         <!-- SIDE VIEW slot -->
@@ -119,14 +127,16 @@
           <div class="upload-zone" id="zone-side" onclick="triggerUpload('side')" ondragover="handleDragOver(event,'side')" ondragleave="handleDragLeave('side')" ondrop="handleDrop(event,'side')">
             <div class="upload-placeholder" id="placeholder-side">
               <div class="upload-icon">◧</div>
-              <div class="upload-label"><div>Drop side photo</div><div>JPG · PNG · WEBP</div></div>
+              <div class="upload-label"><div>Drop side photo</div><div>box + credit card visible</div></div>
             </div>
             <div id="preview-wrap-side" style="display:none;position:relative;">
               <img id="preview-img-side" class="preview-img" alt="side preview" />
+              <div class="marker-layer" id="marker-side"></div>
               <button class="reset-btn" onclick="resetSlot(event,'side')">✕</button>
             </div>
             <input type="file" id="file-input-side" accept=".jpg,.jpeg,.png,.webp" style="display:none" onchange="handleFileSelect(event,'side')">
           </div>
+          <div class="mark-status" id="mark-status-side">Upload a photo first</div>
         </div>
       </div>
 
@@ -141,9 +151,14 @@
           </div>
         </div>
         <div class="ctrl-card">
-          <div class="ctrl-label">SCALE (mm / pixel)</div>
-          <input type="number" id="scale-input" class="scale-input" value="0.15" step="0.01" min="0.0001">
-          <div class="scale-hint">Both photos must use the same scale (shot from the same distance).</div>
+          <div class="ctrl-label">REFERENCE OBJECT</div>
+          <select class="ref-select" id="ref-select">
+            <option value="credit_card">Credit Card (85.6×54mm)</option>
+            <option value="a4">A4 Paper (210×297mm)</option>
+            <option value="usd_bill">US Dollar (156×66mm)</option>
+            <option value="iphone_14">iPhone 14 (71.5×147mm)</option>
+          </select>
+          <div class="scale-hint">Card is detected automatically. If the green box is wrong, just drag a new one over the card.</div>
         </div>
       </div>
 
@@ -170,10 +185,10 @@
 
       <div class="panel-card">
         <div class="panel-title">MODEL STACK</div>
-        <div class="model-row"><div><div class="model-name">Custom YOLOv8</div><div class="model-role">Object Detection</div></div></div>
+        <div class="model-row"><div><div class="model-name">Custom YOLOv8</div><div class="model-role">Box Detection</div></div></div>
+        <div class="model-row"><div><div class="model-name">Card YOLOv8</div><div class="model-role">Reference Detection</div></div></div>
         <div class="model-row"><div><div class="model-name">SAM ViT-B</div><div class="model-role">Segmentation</div></div></div>
-        <div class="model-row"><div><div class="model-name">MiDaS DPT-Hybrid</div><div class="model-role">Depth Estimation</div></div></div>
-        <div class="model-row"><div><div class="model-name">View Analysis</div><div class="model-role">View Classification</div></div></div>
+        <div class="model-row"><div><div class="model-name">Reference Scaling</div><div class="model-role">Card → mm/pixel</div></div></div>
         <div class="model-row"><div><div class="model-name">CBM Combiner</div><div class="model-role">2-View Merge</div></div></div>
       </div>
     </div>
@@ -183,17 +198,18 @@
 <script>
 const API_BASE_URL = "http://localhost:8000";
 const STEPS = [
-  {id:'det',   label:'Object Detection', desc:'YOLOv8 · bounding box (x2)'},
+  {id:'det',   label:'Object Detection', desc:'YOLOv8 · box + card (x2)'},
   {id:'seg',   label:'Segmentation',     desc:'SAM · mask extraction (x2)'},
-  {id:'dep',   label:'Depth Estimation', desc:'MiDaS · relative depth (x2)'},
-  {id:'view',  label:'View Analysis',    desc:'View classification (x2)'},
+  {id:'scale', label:'Reference Scaling', desc:'card → mm/pixel (x2)'},
   {id:'calc',  label:'Dimension Calc',   desc:'L,W from top · H from side'},
   {id:'merge', label:'CBM Combiner',     desc:'Merge views · L×W×H'},
 ];
 
 let currentUnit = 'mm';
 let currentResult = null;
-const files = { top: null, side: null };
+const files     = { top: null, side: null };
+const refBbox   = { top: null, side: null };   // [x1,y1,x2,y2] in ORIGINAL image pixels
+const refSource = { top: null, side: null };   // 'auto' | 'manual'
 
 function renderPipeline(activeStep=-1){
   const c = document.getElementById('pipeline-steps');
@@ -244,12 +260,16 @@ function handleFileSelect(e,slot){ const file = e.target.files[0]; if(file) load
 
 function loadFile(file, slot){
   files[slot] = file;
+  refBbox[slot] = null;
+  refSource[slot] = null;
   const reader = new FileReader();
   reader.onload = ev => {
     document.getElementById('placeholder-'+slot).style.display='none';
     const pw = document.getElementById('preview-wrap-'+slot);
     pw.style.display='block';
-    document.getElementById('preview-img-'+slot).src = ev.target.result;
+    const img = document.getElementById('preview-img-'+slot);
+    img.onload = () => { setupMarker(slot); autoDetectCard(slot); };
+    img.src = ev.target.result;
     const zone = document.getElementById('zone-'+slot);
     zone.classList.add('has-img');
     zone.onclick = null;
@@ -261,18 +281,146 @@ function loadFile(file, slot){
 function resetSlot(e, slot){
   e && e.stopPropagation();
   files[slot] = null;
+  refBbox[slot] = null;
+  refSource[slot] = null;
   document.getElementById('placeholder-'+slot).style.display='flex';
   document.getElementById('preview-wrap-'+slot).style.display='none';
+  document.getElementById('marker-'+slot).querySelectorAll('.marker-rect').forEach(n=>n.remove());
   const zone = document.getElementById('zone-'+slot);
   zone.classList.remove('has-img');
   zone.onclick = ()=>triggerUpload(slot);
   document.getElementById('file-input-'+slot).value='';
+  updateMarkStatus(slot);
   refreshButton();
+}
+
+// ---- Auto-detect the card via backend ----
+async function autoDetectCard(slot){
+  const el = document.getElementById('mark-status-'+slot);
+  el.className='mark-status busy'; el.textContent='⟳ Detecting card...';
+  try {
+    const fd = new FormData();
+    fd.append('file', files[slot]);
+    const resp = await fetch(`${API_BASE_URL}/api/v1/measure/detect-card`, { method:'POST', body:fd });
+    const data = await resp.json();
+    if(data.found && data.bbox){
+      refBbox[slot] = data.bbox;       // already in original-image pixels
+      refSource[slot] = 'auto';
+      drawNaturalRect(slot, data.bbox);
+    } else {
+      refBbox[slot] = null;
+      refSource[slot] = null;
+    }
+  } catch (err) {
+    console.error('detect-card error:', err);
+    refBbox[slot] = null;
+    refSource[slot] = null;
+  }
+  updateMarkStatus(slot);
+  refreshButton();
+}
+
+// ---- Drag-to-mark the reference card (manual override) ----
+function setupMarker(slot){
+  const layer = document.getElementById('marker-'+slot);
+  let drawing=false, sx=0, sy=0, rectEl=null;
+
+  const start = (e)=>{
+    e.preventDefault();
+    drawing=true;
+    const r = layer.getBoundingClientRect();
+    sx = e.clientX - r.left; sy = e.clientY - r.top;
+    layer.querySelectorAll('.marker-rect').forEach(n=>n.remove());
+    rectEl = document.createElement('div');
+    rectEl.className='marker-rect';
+    layer.appendChild(rectEl);
+    positionRect(rectEl, sx, sy, sx, sy);
+  };
+  const move = (e)=>{
+    if(!drawing) return;
+    const r = layer.getBoundingClientRect();
+    positionRect(rectEl, sx, sy, e.clientX - r.left, e.clientY - r.top);
+  };
+  const finish = (e)=>{
+    if(!drawing) return;
+    drawing=false;
+    const r = layer.getBoundingClientRect();
+    const cx = e.clientX - r.left, cy = e.clientY - r.top;
+    const disp = [Math.min(sx,cx), Math.min(sy,cy), Math.max(sx,cx), Math.max(sy,cy)];
+    if((disp[2]-disp[0]) < 6 || (disp[3]-disp[1]) < 6){
+      // stray click: keep whatever (auto) box was there
+      layer.querySelectorAll('.marker-rect').forEach(n=>n.remove());
+      if(refBbox[slot]) drawNaturalRect(slot, refBbox[slot]);
+    } else {
+      refBbox[slot] = displayToNatural(slot, disp);
+      refSource[slot] = 'manual';
+    }
+    updateMarkStatus(slot);
+    refreshButton();
+  };
+
+  layer.onmousedown = start;
+  layer.onmousemove  = move;
+  layer.onmouseup    = finish;
+  layer.onmouseleave = finish;
+}
+
+function positionRect(el, x1, y1, x2, y2){
+  el.style.left   = Math.min(x1,x2)+'px';
+  el.style.top    = Math.min(y1,y2)+'px';
+  el.style.width  = Math.abs(x2-x1)+'px';
+  el.style.height = Math.abs(y2-y1)+'px';
+}
+
+function fitParams(slot){
+  const img   = document.getElementById('preview-img-'+slot);
+  const layer = document.getElementById('marker-'+slot);
+  const natW = img.naturalWidth, natH = img.naturalHeight;
+  const boxW = layer.clientWidth, boxH = layer.clientHeight;
+  const s = Math.min(boxW/natW, boxH/natH);   // object-fit: contain
+  return { natW, natH, boxW, boxH, s, offX:(boxW-natW*s)/2, offY:(boxH-natH*s)/2 };
+}
+
+// Displayed (letterboxed) rect -> ORIGINAL image pixels
+function displayToNatural(slot, box){
+  const p = fitParams(slot);
+  const clamp = (v,max)=>Math.max(0, Math.min(max, v));
+  return [
+    clamp((box[0]-p.offX)/p.s, p.natW),
+    clamp((box[1]-p.offY)/p.s, p.natH),
+    clamp((box[2]-p.offX)/p.s, p.natW),
+    clamp((box[3]-p.offY)/p.s, p.natH),
+  ];
+}
+
+// ORIGINAL image pixels -> displayed rect, then draw it
+function drawNaturalRect(slot, nat){
+  const p = fitParams(slot);
+  const layer = document.getElementById('marker-'+slot);
+  layer.querySelectorAll('.marker-rect').forEach(n=>n.remove());
+  const el = document.createElement('div');
+  el.className='marker-rect';
+  layer.appendChild(el);
+  positionRect(el, nat[0]*p.s+p.offX, nat[1]*p.s+p.offY, nat[2]*p.s+p.offX, nat[3]*p.s+p.offY);
+}
+
+function updateMarkStatus(slot){
+  const el = document.getElementById('mark-status-'+slot);
+  if(!files[slot]){ el.className='mark-status'; el.textContent='Upload a photo first'; return; }
+  if(refBbox[slot]){
+    const b = refBbox[slot];
+    const w = Math.round(b[2]-b[0]), h = Math.round(b[3]-b[1]);
+    el.className='mark-status ok';
+    el.textContent = (refSource[slot]==='auto' ? '✓ Card auto-detected' : '✓ Card marked') + ' ('+w+'×'+h+' px) · drag to fix';
+  } else {
+    el.className='mark-status todo';
+    el.textContent='⚠ No card found — drag a box around it';
+  }
 }
 
 function refreshButton(){
   const btn = document.getElementById('detect-btn');
-  const ready = files.top && files.side;
+  const ready = files.top && files.side && refBbox.top && refBbox.side;
   btn.disabled = !ready;
   if(ready){
     btn.style.background='linear-gradient(135deg,#00E5A0,#00B4D8)';
@@ -285,63 +433,54 @@ function refreshButton(){
 }
 
 async function runCBM(){
-  if(!(files.top && files.side)) return;
+  if(!(files.top && files.side && refBbox.top && refBbox.side)) return;
   const btn = document.getElementById('detect-btn');
   btn.disabled=true;
   btn.style.background='#1a1f2a'; btn.style.color='#5A6478';
   btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 0.8s linear infinite"><circle cx="12" cy="12" r="10" stroke-opacity="0.2"/><path d="M12 2a10 10 0 0110 10" stroke-linecap="round"/></svg> Analyzing...';
   document.getElementById('result-panel').style.display='none';
 
-  const scale = parseFloat(document.getElementById('scale-input').value) || 0.15;
-
   const formData = new FormData();
   formData.append("top_image", files.top);
   formData.append("side_image", files.side);
-  formData.append("manual_mm_per_pixel", String(scale));
-  formData.append("save_debug", "False");
+  formData.append("reference_name", document.getElementById('ref-select').value);
+  formData.append("top_ref_bbox",  refBbox.top.map(v=>Math.round(v)).join(','));
+  formData.append("side_ref_bbox", refBbox.side.map(v=>Math.round(v)).join(','));
+  formData.append("save_debug", "false");
 
-  // Pipeline animation
   for(let i=0;i<STEPS.length;i++){
     renderPipeline(i);
     await new Promise(r=>setTimeout(r,160));
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/measure/cbm`, {
-      method: "POST",
-      body: formData
-    });
-
-    // read raw text so we can see server errors AND sanitize bad JSON tokens
+    const response = await fetch(`${API_BASE_URL}/api/v1/measure/cbm`, { method:"POST", body:formData });
     const raw = await response.text();
-    if (!response.ok) throw new Error(`Server ${response.status}: ${raw.slice(0,300)}`);
+    if(!response.ok) throw new Error(`Server ${response.status}: ${raw.slice(0,300)}`);
 
-    // browsers reject NaN / Infinity in JSON.parse -> replace with null
-    const clean = raw.replace(/\bNaN\b/g, "null").replace(/-?\bInfinity\b/g, "null");
+    const clean = raw.replace(/\bNaN\b/g,"null").replace(/-?\bInfinity\b/g,"null");
     const result = JSON.parse(clean);
     currentResult = result;
 
     renderPipeline(STEPS.length);
     renderResult(result);
 
-    btn.disabled = false;
-    btn.style.background = 'linear-gradient(135deg,#00E5A0,#00B4D8)';
-    btn.style.color = '#000';
-    btn.innerHTML = '↺ Re-measure';
+    btn.disabled=false;
+    btn.style.background='linear-gradient(135deg,#00E5A0,#00B4D8)';
+    btn.style.color='#000';
+    btn.innerHTML='↺ Re-measure';
   } catch (error) {
-    console.error('CBM error:', error);   // <-- real error shows in F12 Console
+    console.error('CBM error:', error);
     renderPipeline(-1);
-    alert('Failed: ' + error.message);     // <-- shows the TRUE reason now
+    alert('Failed: ' + error.message);
     refreshButton();
   }
-
 }
 
 function fmt(v){ const c = convertMM(v, currentUnit); return (c === null || c === undefined) ? '—' : c.toFixed(2); }
 function pct(v){ return v ? (v*100).toFixed(0) : 0; }
 
 function renderResult(r){
-  // combine_views response shape
   const dims = r.dimensions_mm || {};
   const dc   = r.dimension_confidence || {};
   const xc   = r.cross_check || {};
@@ -354,18 +493,17 @@ function renderResult(r){
   const views = (r.views_used || []).filter(Boolean).map(v=>v.toUpperCase()).join(' + ') || 'UNKNOWN';
   const cbm = (r.cbm !== null && r.cbm !== undefined) ? r.cbm.toFixed(6) : '—';
 
-  // overall = average of present dimension confidences
   const confVals = [dc.length, dc.width, dc.height].filter(v => typeof v === 'number' && v > 0);
   const overall = confVals.length ? confVals.reduce((a,b)=>a+b,0)/confVals.length : 0;
   const confColor = overall>0.85?'#00E5A0':overall>0.65?'#F59E0B':'#EF4444';
 
-  const agree = (k)=> (xc[k] === null || xc[k] === undefined) ? null : (xc[k]*100).toFixed(0)+'%';
-  const lenAgree = agree('length_agreement');
+  const lenAgree = (xc.length_agreement===null||xc.length_agreement===undefined) ? null : (xc.length_agreement*100).toFixed(0)+'%';
+  const cardSrc = r.card_source ? `${(r.card_source.top||'?')}/${(r.card_source.side||'?')}` : '';
 
   document.getElementById('tab-measurements').innerHTML = `
     <div class="obj-header">
       <div><div class="obj-name">VIEWS USED</div><div class="view-type">${views}</div></div>
-      <div style="text-align:right"><div class="obj-name">SCALE</div><div class="view-type" style="color:#00E5A0">${(parseFloat(document.getElementById('scale-input').value)||0).toFixed(2)} mm/px</div></div>
+      <div style="text-align:right"><div class="obj-name">CARD (top/side)</div><div class="view-type" style="color:#00E5A0">${cardSrc.toUpperCase()}</div></div>
     </div>
 
     <div class="${statusBadgeClass}">STATUS: ${String(r.status||'').replace(/_/g,' ').toUpperCase()}</div>
@@ -396,7 +534,7 @@ function renderResult(r){
       <div class="conf-bar-bg"><div class="conf-bar" style="width:${overall*100}%;background:${confColor}"></div></div>
     </div>
 
-    ${lenAgree ? `<div class="xcheck">Cross-check (both views agree on length): <b>${lenAgree}</b> — high means the scale is consistent.</div>` : ''}
+    ${lenAgree ? `<div class="xcheck">Cross-check (both views agree on length): <b>${lenAgree}</b> — high means both scales are consistent.</div>` : ''}
 
     <div class="cbm-row">
       <div>

@@ -35,7 +35,8 @@ class MeasurementPipeline:
         reference_name: Optional[str] = None,
         manual_mm_per_pixel: Optional[float] = None,
         save_debug: bool = False,
-        debug_dir: str = "outputs"
+        debug_dir: str = "outputs",
+        force_view: Optional[str] = None
     ) -> MeasureResponse:
         # Step 1: Detection
         detections = self.detector.detect(image)
@@ -62,7 +63,13 @@ class MeasurementPipeline:
             depth_map=depth_result["depth_map"],
             bbox=main_det["bbox"]
         )
-        
+
+        # If the caller knows which view this image is (e.g. the TOP slot vs the
+        # SIDE slot in the UI), trust that over the unreliable depth-based guess.
+        if force_view:
+            view_result["view_type"] = force_view
+            view_result["confidence"] = max(view_result.get("confidence") or 0.0, 0.9)
+
         # Step 5: Validity Check
         validity_result = self.validity_engine.evaluate(
             view_result["view_type"],

@@ -80,3 +80,28 @@ class ReferenceScaling:
             "mm_per_pixel": mm_per_pixel,
             "scale_confidence": scale_confidence
         }
+
+
+def mm_per_pixel_from_bbox(reference_name: str, bbox) -> float:
+    """Compute mm-per-pixel from a user-marked reference bounding box.
+
+    bbox: [x1, y1, x2, y2] in ORIGINAL image pixel coordinates.
+    Orientation-independent: the longer pixel side is matched to the longer
+    real-world side, so it works whether the card is portrait or landscape.
+    """
+    if reference_name not in REFERENCE_OBJECTS:
+        raise ValueError(f"Unknown reference object: {reference_name}")
+
+    spec = REFERENCE_OBJECTS[reference_name]
+    x1, y1, x2, y2 = bbox
+    w_px = abs(x2 - x1)
+    h_px = abs(y2 - y1)
+    if w_px <= 0 or h_px <= 0:
+        raise ValueError("Invalid reference bbox (zero size)")
+
+    long_px = max(w_px, h_px)
+    short_px = min(w_px, h_px)
+    long_mm = max(spec["width_mm"], spec["height_mm"])
+    short_mm = min(spec["width_mm"], spec["height_mm"])
+
+    return ((long_mm / long_px) + (short_mm / short_px)) / 2.0
